@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sənin üçün... ❤</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0; padding: 0; height: 100%; overflow: hidden;
+            background: linear-gradient(135deg, #1e1e2f, #a83279, #ed4264);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* GİRİŞ MƏTNİ EKRANI */
+        #pre-intro {
+            position: fixed; inset: 0; background: #000;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 2000; transition: opacity 2s ease;
+            padding: 30px; text-align: center;
+        }
+        .pre-text {
+            color: white; font-family: 'Dancing Script', cursive;
+            font-size: 32px; line-height: 1.8;
+            opacity: 0;
+            animation: fadeInOut 10s forwards; /* 10 saniyə ərzində görünüb itəcək */
+        }
+
+        /* BAŞLA DÜYMƏSİ EKRANI */
+        #intro-screen {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+            display: none; justify-content: center; align-items: center;
+            z-index: 1000; transition: 1s ease-in-out; opacity: 0;
+        }
+
+        .start-btn {
+            background: white; color: black; border: none;
+            padding: 20px 60px; font-size: 28px; border-radius: 50px;
+            cursor: pointer; font-family: 'Dancing Script', cursive;
+            box-shadow: 0 0 30px rgba(255,255,255,0.3);
+            transition: 0.3s;
+        }
+
+        /* OYUN SAHƏSİ */
+        #game-container { display: none; width: 100%; height: 100%; position: relative; }
+
+        .frame-wrapper {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 420px; height: 420px;
+            border: 12px solid rgba(62, 39, 35, 0.8);
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.7);
+        }
+
+        #collected-flowers { position: relative; width: 100%; height: 100%; overflow: hidden; }
+
+        .flower { position: absolute; cursor: pointer; transition: 0.4s; z-index: 10; }
+
+        .collected {
+            position: absolute; pointer-events: none;
+            animation: bloom 0.7s forwards;
+        }
+
+        @keyframes bloom { 0% { transform: scale(0); opacity: 0; } 100% { opacity: 1; } }
+        
+        /* Yazının yavaşca gəlib 10 saniyə sonra itməsi animasiyası */
+        @keyframes fadeInOut { 
+            0% { opacity: 0; } 
+            15% { opacity: 1; } 
+            85% { opacity: 1; } 
+            100% { opacity: 0; } 
+        }
+
+        .msg {
+            position: absolute; bottom: 30px; width: 100%; text-align: center;
+            color: white; font-family: 'Dancing Script', cursive; font-size: 32px;
+        }
+
+        #video-container { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; }
+    </style>
+</head>
+<body>
+
+    <div id="video-container">
+        <video id="hiddenVideo" loop>
+            <source src="arka_bahce.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <div id="pre-intro">
+        <div class="pre-text">
+            Salam gözəlimmm necəsenn?<br>
+            Bilirem seni çox üzürəm çox incidirəm,<br>
+            Ama istədim biraz üzünde gülüş yaradım və senin kölnüvü alım<br>
+            ona görə senə kiçik bir sürprimiz var başlaya bas❤
+        </div>
+    </div>
+
+    <div id="intro-screen">
+        <button class="start-btn" onclick="startApp()">BAŞLA❤</button>
+    </div>
+
+    <div id="game-container">
+        <div id="garden"></div>
+        <div class="frame-wrapper">
+            <div id="collected-flowers"></div>
+        </div>
+        <div class="msg">Rəngli bir arxa bahçən var...</div>
+    </div>
+
+    <script>
+        const emojis = ['🌸', '🌼', '🌻', '🌺', '🌹', '🌷', '💐', '🍀', '💮', '🏵️', '🌿', '🍃', '🌸', '🌹'];
+        const garden = document.getElementById('garden');
+        const frame = document.getElementById('collected-flowers');
+        const video = document.getElementById('hiddenVideo');
+        
+        window.onload = function() {
+            // Yazı 10 saniyə (10000ms) ekranda qalır
+            setTimeout(() => {
+                const preIntro = document.getElementById('pre-intro');
+                const introScreen = document.getElementById('intro-screen');
+                preIntro.style.opacity = '0';
+                
+                setTimeout(() => {
+                    preIntro.style.display = 'none';
+                    introScreen.style.display = 'flex';
+                    setTimeout(() => introScreen.style.opacity = '1', 50);
+                }, 2000); // Səlis keçid üçün 2 saniyə
+            }, 10000); 
+        };
+
+        function startApp() {
+            video.play().catch(e => console.log("Video xətası:", e));
+            document.getElementById('intro-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro-screen').style.display = 'none';
+                document.getElementById('game-container').style.display = 'block';
+                spawnFlowers();
+            }, 800);
+        }
+
+        function spawnFlowers() {
+            for (let i = 0; i < 60; i++) {
+                const flower = document.createElement('div');
+                const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+                const size = Math.floor(Math.random() * 25) + 22; 
+                flower.className = 'flower';
+                flower.innerHTML = emoji;
+                flower.style.fontSize = size + 'px';
+                flower.style.left = (Math.random() * 92 + 2) + '%';
+                flower.style.top = (Math.random() * 92 + 2) + '%';
+                flower.style.transform = `rotate(${Math.random() * 360}deg)`;
+                flower.onclick = function() { moveToFrame(this, emoji, size); };
+                garden.appendChild(flower);
+            }
+        }
+
+        let placedFlowers = []; 
+        function moveToFrame(el, emoji, size) {
+            let foundSpot = false;
+            let x, y, attempts = 0;
+            const frameSize = 420;
+            while (!foundSpot && attempts < 500) {
+                x = Math.random() * (frameSize - size - 60) + 30;
+                y = Math.random() * (frameSize - size - 60) + 30;
+                foundSpot = !placedFlowers.some(f => {
+                    const dx = x - f.x, dy = y - f.y;
+                    return Math.sqrt(dx * dx + dy * dy) < (size/1.5 + f.size/1.5 + 5);
+                });
+                attempts++;
+            }
+            if (foundSpot) {
+                el.style.opacity = '0';
+                placedFlowers.push({x, y, size});
+                const collected = document.createElement('div');
+                collected.className = 'collected';
+                collected.innerHTML = emoji;
+                collected.style.fontSize = size + 'px';
+                collected.style.left = x + 'px';
+                collected.style.top = y + 'px';
+                collected.style.transform = `rotate(${Math.random() * 360}deg)`;
+                frame.appendChild(collected);
+                setTimeout(() => el.remove(), 400);
+            }
+        }
+    </script>
+</body>
+</html>
